@@ -1,130 +1,982 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#100914">
-<title>Bloom in Light</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030204">
+<title>Where Light Becomes Flowers</title>
+
 <style>
-:root{--cream:#fff5ed;--muted:#cdb9c9}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#100914}
-body{color:var(--cream);font-family:Georgia,'Times New Roman',serif;background:radial-gradient(ellipse at 50% 48%,#3b1937 0%,#1c1020 43%,#100914 78%);overflow-x:hidden}
-.scene{min-height:100svh;position:relative;display:flex;flex-direction:column;align-items:center;padding:24px 16px 22px;isolation:isolate;overflow:hidden}
-.stars{position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff 45%,transparent 60%),radial-gradient(1px 1px at 84% 12%,#f8c8e8 45%,transparent 60%),radial-gradient(1.5px 1.5px at 78% 66%,#fff 45%,transparent 60%),radial-gradient(1px 1px at 18% 78%,#e9b7db 45%,transparent 60%),radial-gradient(1px 1px at 92% 42%,#fff 45%,transparent 60%);opacity:.55}
-.top{width:min(100%,760px);display:flex;justify-content:space-between;align-items:center;gap:12px;font:10px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#e3cddd;opacity:.9}
-.top span:last-child{text-align:right}
-.controls{display:flex;gap:8px;margin:18px 0 0;z-index:2}
-button{border:1px solid #dcb5d255;border-radius:30px;background:#ffffff0c;color:#fff0fa;padding:10px 15px;font:10px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+html,body{margin:0;min-height:100%;background:#030204;color:#fff7f3}
+body{font-family:Georgia,"Times New Roman",serif;overflow-x:hidden}
+.page{min-height:100svh;display:flex;flex-direction:column;overflow:hidden;background:#030204}
+.topline{display:flex;justify-content:space-between;gap:12px;padding:max(17px,env(safe-area-inset-top)) clamp(14px,4vw,40px) 0;color:#cdbcc5;font:9px/1.5 Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.topline span:last-child{text-align:right}
+.controls{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:9px;margin:13px 10px 0;position:relative;z-index:3}
+button{appearance:none;border:1px solid #e6cbd755;border-radius:99px;background:#0c090dcc;color:#fff0f5;padding:11px 15px;font:9px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;backdrop-filter:blur(7px)}
 button:active{transform:scale(.97)}
-.art-wrap{width:min(94vw,590px);height:min(66svh,690px);min-height:410px;display:grid;place-items:center;margin:3px 0 -4px;position:relative}
-.art{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 30px #f18bc522)}
-.flower{transform-box:fill-box;transform-origin:center;animation:breathe 5s ease-in-out infinite}
-.flower:nth-of-type(2n){animation-delay:-1.7s}
-.leaf{transform-box:fill-box;transform-origin:bottom center;animation:leaf 6s ease-in-out infinite}
-.twinkle{animation:twinkle 2.8s ease-in-out infinite}
-.twinkle:nth-child(2n){animation-delay:-1.2s}
-@keyframes breathe{0%,100%{transform:rotate(-1deg) scale(1)}50%{transform:rotate(1deg) scale(1.018)}}
-@keyframes leaf{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(2deg)}}
-@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
-.copy{text-align:center;width:min(92%,600px);margin:0 auto}
-.eyebrow{font:10px Arial,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#e8bfdc;margin:0 0 10px}
-h1{font-size:clamp(36px,8vw,58px);font-style:italic;font-weight:400;line-height:1;margin:0;text-shadow:0 3px 20px #08050b}
-.subtitle{font-size:clamp(14px,3.4vw,18px);color:#ead8e6;line-height:1.5;margin:14px 0 0}
-.hint{font:10px Arial,sans-serif;letter-spacing:.12em;color:#a88fa7;margin:9px 0 0}
-.footer{margin-top:auto;padding-top:25px;font:9px Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#a98ea8}
-@media(max-width:480px){.scene{padding:20px 12px 18px}.top{font-size:8px;letter-spacing:.13em}.controls{margin-top:16px}.art-wrap{height:59svh;min-height:380px;width:100%;margin-top:10px}.copy{margin-top:0}.footer{padding-top:20px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#paletteName{min-width:92px;text-align:center;color:#dfbfd0;font:9px Arial,sans-serif;letter-spacing:.08em}
+.artArea{height:min(65svh,680px);min-height:430px;width:100%;position:relative;overflow:hidden}
+#particles{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#sourceArt{position:absolute;width:600px;height:760px;left:-10000px;top:-10000px;visibility:hidden}
+.copy{text-align:center;margin-top:auto;padding:0 17px max(25px,env(safe-area-inset-bottom))}
+.eyebrow{color:#d9baca;font:9px Arial,sans-serif;letter-spacing:.34em;text-transform:uppercase;margin:0 0 11px}
+h1{font-size:clamp(35px,8vw,59px);line-height:1.03;font-weight:400;font-style:italic;margin:0;color:#fff7f2}
+.subtitle{max-width:490px;margin:12px auto 0;color:#e5d9df;font-size:clamp(13px,3.5vw,17px);line-height:1.5}
+.hint{margin:10px 0 0;color:#a997a2;font:9px Arial,sans-serif;letter-spacing:.15em}
+footer{text-align:center;color:#95838f;font:9px Arial,sans-serif;letter-spacing:.23em;padding:0 10px 14px}
+@media(max-width:520px){
+.topline{font-size:8px;letter-spacing:.11em}
+.artArea{height:min(62svh,570px);min-height:400px}
+.copy{padding-bottom:23px}
+button{padding:10px 13px}
+}
+@media(max-height:700px){
+.artArea{height:54svh;min-height:340px}
+.copy{padding-bottom:15px}
+}
 </style>
 </head>
+
 <body>
-<main class="scene">
-<div class="stars"></div>
-<header class="top"><span>✦ A garden gathered in light</span><span>Made of flowers · Made with love</span></header>
-<div class="controls"><button id="rebloom">↻ Rebloom</button><button id="palette">Change palette</button></div>
-<div class="art-wrap">
-<svg class="art" id="bouquet" viewBox="0 0 600 700" role="img" aria-label="A clear illustrated bouquet of pink roses, ivory daisies, peach tulips, lavender and eucalyptus">
-<defs>
- <linearGradient id="stem" x2="1" y2="1"><stop stop-color="#a5bd86"/><stop offset="1" stop-color="#496d55"/></linearGradient>
- <linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#b4c99a"/><stop offset="1" stop-color="#557b60"/></linearGradient>
- <radialGradient id="roseA"><stop stop-color="#ffe4ee"/><stop offset=".55" stop-color="#ef9fc4"/><stop offset="1" stop-color="#a94d7c"/></radialGradient>
- <radialGradient id="roseB"><stop stop-color="#fff0e5"/><stop offset=".58" stop-color="#e9a5a7"/><stop offset="1" stop-color="#a65b70"/></radialGradient>
- <linearGradient id="daisyPetal" x2="0" y2="1"><stop stop-color="#fffef3"/><stop offset="1" stop-color="#e9d9c8"/></linearGradient>
- <radialGradient id="center"><stop stop-color="#fff1a8"/><stop offset=".65" stop-color="#d89b45"/><stop offset="1" stop-color="#9c642e"/></radialGradient>
- <linearGradient id="tulip" x2="1" y2="1"><stop stop-color="#ffd7c7"/><stop offset=".55" stop-color="#f28f9d"/><stop offset="1" stop-color="#b95075"/></linearGradient>
- <linearGradient id="lav"><stop stop-color="#e6c7f2"/><stop offset="1" stop-color="#9874bd"/></linearGradient>
- <linearGradient id="ribbon" x2="1" y2="1"><stop stop-color="#fff0f6"/><stop offset=".5" stop-color="#d984b2"/><stop offset="1" stop-color="#94466f"/></linearGradient>
-</defs>
-<!-- stems -->
-<g fill="none" stroke="url(#stem)" stroke-width="5" stroke-linecap="round">
- <path d="M300 570 Q220 390 145 190"/><path d="M300 570 Q260 360 250 130"/><path d="M300 570 Q330 350 390 170"/><path d="M300 570 Q405 390 475 250"/><path d="M300 570 Q180 430 205 285"/><path d="M300 570 Q390 440 360 290"/>
- <path d="M300 570 Q280 410 315 225"/><path d="M300 570 Q450 450 430 340"/>
-</g>
-<!-- eucalyptus and leaves -->
-<g class="leaf" fill="url(#leaf)" stroke="#d1d7a8" stroke-opacity=".55" stroke-width="1.5">
- <ellipse cx="190" cy="440" rx="22" ry="48" transform="rotate(-48 190 440)"/><ellipse cx="235" cy="480" rx="19" ry="43" transform="rotate(42 235 480)"/>
- <ellipse cx="390" cy="455" rx="22" ry="48" transform="rotate(48 390 455)"/><ellipse cx="350" cy="490" rx="19" ry="43" transform="rotate(-42 350 490)"/>
- <ellipse cx="250" cy="385" rx="16" ry="35" transform="rotate(-55 250 385)"/><ellipse cx="355" cy="380" rx="17" ry="36" transform="rotate(55 355 380)"/>
- <ellipse cx="160" cy="510" rx="17" ry="37" transform="rotate(-60 160 510)"/><ellipse cx="440" cy="510" rx="17" ry="37" transform="rotate(60 440 510)"/>
-</g>
-<!-- rose left: layered rounded petals -->
-<g class="flower" transform="translate(145 190)">
- <g fill="url(#roseA)" stroke="#ffe5f0" stroke-width="1.4">
- <ellipse cy="-28" rx="23" ry="42"/><ellipse cy="-28" rx="23" ry="42" transform="rotate(60)"/><ellipse cy="-28" rx="23" ry="42" transform="rotate(120)"/><ellipse cy="-28" rx="23" ry="42" transform="rotate(180)"/><ellipse cy="-28" rx="23" ry="42" transform="rotate(240)"/><ellipse cy="-28" rx="23" ry="42" transform="rotate(300)"/>
- <ellipse cy="-17" rx="17" ry="30" fill="#f8b8d1" transform="rotate(30)"/><ellipse cy="-17" rx="17" ry="30" fill="#f8b8d1" transform="rotate(150)"/><ellipse cy="-17" rx="17" ry="30" fill="#f8b8d1" transform="rotate(270)"/>
- </g><path d="M-12 4 C-23 -18 9 -35 20 -16 C31 3 0 23 -12 8 C-22 -4 -5 -21 8 -12 C17 -6 10 6 2 5" fill="none" stroke="#a94d7c" stroke-width="5" stroke-linecap="round"/>
-</g>
-<!-- ivory daisy upper middle -->
-<g class="flower" transform="translate(250 130)">
- <g fill="url(#daisyPetal)" stroke="#fff8e7" stroke-width="1">
- <ellipse cy="-29" rx="12" ry="34"/><ellipse cy="-29" rx="12" ry="34" transform="rotate(30)"/><ellipse cy="-29" rx="12" ry="34" transform="rotate(60)"/><ellipse cy="-29" rx="12" ry="34" transform="rotate(90)"/><ellipse cy="-29" rx="12" ry="34" transform="rotate(120)"/><ellipse cy="-29" rx="12" ry="34" transform="rotate(150)"/><ellipse cy="-29" rx="12" ry="34" transform="rotate(180)"/><ellipse cy="-29" rx="12" ry="34" transform="rotate(210)"/><ellipse cy="-29" rx="12" ry="34" transform="rotate(240)"/><ellipse cy="-29" rx="12" ry="34" transform="rotate(270)"/><ellipse cy="-29" rx="12" ry="34" transform="rotate(300)"/><ellipse cy="-29" rx="12" ry="34" transform="rotate(330)"/>
- </g><circle r="18" fill="url(#center)"/><circle r="8" fill="#f4c66b"/>
-</g>
-<!-- peach tulip right -->
-<g class="flower" transform="translate(475 250)">
- <path d="M-42 10 Q-53 -33 -28 -57 Q-18 -25 0 -61 Q18 -28 29 -57 Q53 -29 42 10 Q25 43 0 39 Q-27 42 -42 10Z" fill="url(#tulip)" stroke="#ffd9d5" stroke-width="2"/>
- <path d="M-27 -5 Q-14 12 0 0 Q14 12 28 -5" fill="none" stroke="#ffe4df" stroke-width="3" opacity=".8"/>
-</g>
-<!-- second rose -->
-<g class="flower" transform="translate(390 170) scale(.83)">
- <g fill="url(#roseB)" stroke="#fff0e7" stroke-width="1.4">
- <ellipse cy="-25" rx="22" ry="39"/><ellipse cy="-25" rx="22" ry="39" transform="rotate(60)"/><ellipse cy="-25" rx="22" ry="39" transform="rotate(120)"/><ellipse cy="-25" rx="22" ry="39" transform="rotate(180)"/><ellipse cy="-25" rx="22" ry="39" transform="rotate(240)"/><ellipse cy="-25" rx="22" ry="39" transform="rotate(300)"/>
- </g><path d="M-11 4 C-22 -16 8 -32 19 -14 C28 3 0 20 -11 7 C-18 -3 -4 -17 8 -11" fill="none" stroke="#a65b70" stroke-width="5" stroke-linecap="round"/>
-</g>
-<!-- smaller white daisy left low -->
-<g class="flower" transform="translate(205 285) scale(.68)">
- <g fill="url(#daisyPetal)" stroke="#fff8e7" stroke-width="1">
- <ellipse cy="-25" rx="11" ry="31"/><ellipse cy="-25" rx="11" ry="31" transform="rotate(30)"/><ellipse cy="-25" rx="11" ry="31" transform="rotate(60)"/><ellipse cy="-25" rx="11" ry="31" transform="rotate(90)"/><ellipse cy="-25" rx="11" ry="31" transform="rotate(120)"/><ellipse cy="-25" rx="11" ry="31" transform="rotate(150)"/><ellipse cy="-25" rx="11" ry="31" transform="rotate(180)"/><ellipse cy="-25" rx="11" ry="31" transform="rotate(210)"/><ellipse cy="-25" rx="11" ry="31" transform="rotate(240)"/><ellipse cy="-25" rx="11" ry="31" transform="rotate(270)"/><ellipse cy="-25" rx="11" ry="31" transform="rotate(300)"/><ellipse cy="-25" rx="11" ry="31" transform="rotate(330)"/>
- </g><circle r="16" fill="url(#center)"/>
-</g>
-<!-- lavender sprigs -->
-<g stroke="#78906b" stroke-width="3" fill="none"><path d="M315 225 Q300 360 290 485"/><path d="M430 340 Q410 410 390 485"/></g>
-<g fill="url(#lav)">
- <ellipse cx="307" cy="240" rx="9" ry="18" transform="rotate(-35 307 240)"/><ellipse cx="323" cy="260" rx="9" ry="18" transform="rotate(35 323 260)"/><ellipse cx="301" cy="277" rx="9" ry="17" transform="rotate(-35 301 277)"/><ellipse cx="318" cy="295" rx="9" ry="17" transform="rotate(35 318 295)"/><ellipse cx="296" cy="313" rx="9" ry="16" transform="rotate(-35 296 313)"/>
- <ellipse cx="420" cy="350" rx="8" ry="16" transform="rotate(-35 420 350)"/><ellipse cx="435" cy="368" rx="8" ry="16" transform="rotate(35 435 368)"/><ellipse cx="410" cy="385" rx="8" ry="16" transform="rotate(-35 410 385)"/><ellipse cx="425" cy="402" rx="8" ry="16" transform="rotate(35 425 402)"/>
-</g>
-<!-- bouquet wrap -->
-<path d="M205 455 Q300 505 395 455 L355 605 Q300 642 245 605Z" fill="#f1d7d5" fill-opacity=".17" stroke="#e8c4d5" stroke-opacity=".65" stroke-width="2"/>
-<path d="M300 555 C255 520 238 563 300 600 C362 563 345 520 300 555Z" fill="url(#ribbon)" stroke="#ffe6f1" stroke-width="2"/>
-<path d="M282 580 Q245 630 232 666 Q285 646 300 604Z" fill="url(#ribbon)" stroke="#ffe6f1" stroke-width="2"/>
-<path d="M318 580 Q355 630 368 666 Q315 646 300 604Z" fill="url(#ribbon)" stroke="#ffe6f1" stroke-width="2"/>
-<!-- glints, kept sparse -->
-<g fill="#fff4e9"><path class="twinkle" d="M93 210l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path class="twinkle" d="M510 125l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><circle class="twinkle" cx="465" cy="440" r="3"/><circle class="twinkle" cx="130" cy="380" r="2.5"/><circle class="twinkle" cx="360" cy="80" r="2.5"/></g>
-</svg>
-</div>
-<section class="copy"><p class="eyebrow">A garden of little wonders</p><h1>Bloom in Light</h1><p class="subtitle">Roses, daisies, tulips and lavender, gathered into one lovely bouquet.</p><p class="hint">Tap the bouquet to make it shimmer</p></section>
-<footer class="footer">✧ &nbsp; A little beauty, gathered with care &nbsp; ✧</footer>
+<main class="page">
+
+<header class="topline">
+<span>✦ A constellation in bloom</span>
+<span>Every petal · Made with love</span>
+</header>
+
+<nav class="controls">
+<button id="rebloom" type="button">↻ Bloom again</button>
+<button id="changePalette" type="button">Change colour story</button>
+<span id="paletteName">Blush garden</span>
+</nav>
+
+<section class="artArea" id="artArea">
+<canvas id="particles" aria-label="Glowing particles forming a florist-style rose bouquet"></canvas>
+<svg id="sourceArt" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" width="600" height="760"></svg>
+</section>
+
+<section class="copy">
+<div class="eyebrow">A thousand tiny lights, finding their place</div>
+<h1>Where Light Becomes Flowers</h1>
+<p class="subtitle">A whole garden gathered, one glowing point at a time.</p>
+<p class="hint">Tap the bouquet to let the lights bloom again</p>
+</section>
+
+<footer>✧ MADE OF FLOWERS · MADE WITH LOVE ✧</footer>
 </main>
+
 <script>
-const svg=document.getElementById('bouquet');
-document.getElementById('rebloom').addEventListener('click',()=>{svg.animate([{transform:'scale(.96) rotate(-2deg)',opacity:.7},{transform:'scale(1.025) rotate(1deg)',opacity:1},{transform:'scale(1) rotate(0)',opacity:1}],{duration:900,easing:'cubic-bezier(.2,.8,.2,1)'})});
+(() => {
+"use strict";
+
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById("sourceArt");
+const canvas=document.getElementById("particles");
+const ctx=canvas.getContext("2d",{alpha:false});
+const artArea=document.getElementById("artArea");
+const paletteName=document.getElementById("paletteName");
+
+const VW=600,VH=760;
+
+let width=0,height=0,dpr=1;
+let particles=[],stars=[];
+let artImage=null;
+let startTime=0,lastFrame=0,rafId=0;
+let paletteIndex=0,buildToken=0;
+
+const FORM_SECONDS=7.2;
+
 const palettes=[
- ['#ef9fc4','#f28f9d','#e6c7f2'],
- ['#e8a66c','#f5c7a5','#d4b4e8'],
- ['#d88cab','#f5e6d0','#b8c7a1']
+{
+name:"Blush garden",
+rose:["#fff0f3","#f6bfd0","#e58eae","#c96791"],
+gold:["#d9a85f","#a9783e"],
+inner:["#fff5f5","#f4b8cd","#d978a4"],
+leaf:["#b5c99d","#8fae7e","#668765"],
+stem:"#71886b",
+baby:"#fffaf4",
+paper:["#fff5f3","#f5d9e2","#e8b9cc","#d69ab4"],
+ribbon:["#f6c7d9","#d989ad"]
+},
+{
+name:"Peach sunset",
+rose:["#fff1e7","#f4c7ad","#e29a82","#bd6d62"],
+gold:["#e6bd79","#b98755"],
+inner:["#fff4e9","#efb99b","#cf8175"],
+leaf:["#c1cba2","#99ad7e","#728b65"],
+stem:"#83936d",
+baby:"#fffaf0",
+paper:["#fff4eb","#f5ddcf","#e8c1ad","#d19b87"],
+ribbon:["#f0c5a7","#c7856d"]
+},
+{
+name:"Lilac moon",
+rose:["#faf0ff","#dfc7f4","#bc9bdf","#9574bd"],
+gold:["#e8d39a","#b99b67"],
+inner:["#fff5ff","#d8bdec","#ab8bd1"],
+leaf:["#bdcdb1","#94ad99","#708b83"],
+stem:"#81958a",
+baby:"#fffaff",
+paper:["#fbf5ff","#e9def3","#d2c2e7","#b49dcf"],
+ribbon:["#dfc9f1","#a68ac8"]
+},
+{
+name:"Ruby romance",
+rose:["#fff0f2","#f2b4c6","#dc829e","#a94b70"],
+gold:["#e6b879","#ae7950"],
+inner:["#fff5f4","#ed9fba","#c9668c"],
+leaf:["#b7c69e","#92a878","#6d8764"],
+stem:"#7d906b",
+baby:"#fff9f5",
+paper:["#fff0f2","#f0ced9","#dfaabd","#c77f9c"],
+ribbon:["#edb0c5","#ba688c"]
+},
+{
+name:"Wildflower",
+rose:["#fff0f2","#efbfd4","#d99aca","#ad86bf"],
+gold:["#e9c98c","#b99665"],
+inner:["#fff6f1","#eab7d4","#c18bc2"],
+leaf:["#c1d0a7","#95b18a","#718e77"],
+stem:"#819579",
+baby:"#fffef7",
+paper:["#fff5f1","#eddfec","#d8c9e7","#b4a4ce"],
+ribbon:["#ecc6dd","#b28ab9"]
+},
+{
+name:"Ivory champagne",
+rose:["#fffaf0","#f0dfc5","#d9b997","#b28a6c"],
+gold:["#edcf91","#b99668"],
+inner:["#fffdf3","#ead6b7","#c9a180"],
+leaf:["#c4cbaa","#9eae85","#7e906d"],
+stem:"#89936e",
+baby:"#fffef8",
+paper:["#fffaf0","#eee5d8","#d9cbbb","#bca995"],
+ribbon:["#ead6c2","#bf9e83"]
+}
 ];
-let pi=0;
-document.getElementById('palette').addEventListener('click',()=>{pi=(pi+1)%palettes.length;const p=palettes[pi];document.querySelectorAll('#roseA stop[offset="0.55"],#roseB stop[offset="0.58"]').forEach((el,i)=>el.setAttribute('stop-color',p[i%2]));document.querySelector('#tulip stop[offset="0.55"]').setAttribute('stop-color',p[1]);document.querySelector('#lav stop').setAttribute('stop-color',p[2]);});
-svg.addEventListener('click',()=>{svg.animate([{filter:'brightness(1)'},{filter:'brightness(1.35)'},{filter:'brightness(1)'}],{duration:700})});
+
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* Individual curved rose petals */
+
+function petalPath(length,halfWidth){
+return `M 0 0
+C ${-halfWidth*.48} ${-length*.18},
+${-halfWidth*1.12} ${-length*.55},
+${-halfWidth*.62} ${-length*.83}
+C ${-halfWidth*.30} ${-length*1.08},
+${halfWidth*.38} ${-length*1.08},
+${halfWidth*.68} ${-length*.82}
+C ${halfWidth*1.12} ${-length*.48},
+${halfWidth*.45} ${-length*.16},
+0 0 Z`;
+}
+
+/* Layered rose head */
+
+function makeRoseSVG(x,y,r,index,p){
+
+let g=`<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)})" filter="url(#petalShadow)">`;
+
+// Outer petals
+for(let i=0;i<9;i++){
+const a=i*360/9+index*13+rand(-5,5);
+const len=r*1.03*rand(.94,1.07);
+const w=r*.49*rand(.94,1.08);
+
+g+=`<g transform="rotate(${a.toFixed(2)}) translate(0 ${(-r*.12).toFixed(2)})">`;
+
+g+=`<path d="${petalPath(len,w)}"
+fill="url(#roseGrad${i%4})"
+stroke="${p.rose[3]}"
+stroke-opacity=".24"
+stroke-width=".8"/>`;
+
+g+=`<path d="M 0 -${(len*.12).toFixed(2)}
+Q ${(w*.35).toFixed(2)} ${(-len*.48).toFixed(2)}
+${(w*.22).toFixed(2)} ${(-len*.78).toFixed(2)}"
+fill="none"
+stroke="#fff8f6"
+stroke-opacity=".32"
+stroke-width="1"
+stroke-linecap="round"/>`;
+
+g+=`</g>`;
+}
+
+// Middle petals
+for(let i=0;i<7;i++){
+const a=i*360/7+25+index*7;
+const len=r*.75*rand(.95,1.05);
+const w=r*.39;
+
+g+=`<g transform="rotate(${a.toFixed(2)}) translate(0 ${(-r*.055).toFixed(2)})">`;
+
+g+=`<path d="${petalPath(len,w)}"
+fill="url(#innerGrad${i%3})"
+stroke="${p.inner[2]}"
+stroke-opacity=".32"
+stroke-width=".65"/>`;
+
+g+=`<path d="M 0 -${(len*.16).toFixed(2)}
+Q ${(w*.30).toFixed(2)} ${(-len*.48).toFixed(2)}
+${(w*.17).toFixed(2)} ${(-len*.78).toFixed(2)}"
+fill="none"
+stroke="#fff9f6"
+stroke-opacity=".38"
+stroke-width=".9"/>`;
+
+g+=`</g>`;
+}
+
+// Inner curled petals
+for(let i=0;i<5;i++){
+const a=i*72+index*9;
+const len=r*.46;
+const w=r*.27;
+
+g+=`<g transform="rotate(${a.toFixed(2)})">
+<path d="${petalPath(len,w)}"
+fill="url(#innerGrad${(i+1)%3})"
+stroke="#c77b99"
+stroke-opacity=".24"
+stroke-width=".55"/>
+</g>`;
+}
+
+// Centre
+g+=`<circle cx="0" cy="0"
+r="${(r*.19).toFixed(2)}"
+fill="url(#roseCore)"/>`;
+
+g+=`<path d="M -${(r*.11).toFixed(2)} ${(-r*.015).toFixed(2)}
+C -${(r*.17).toFixed(2)} -${(r*.17).toFixed(2)},
+${(r*.10).toFixed(2)} -${(r*.22).toFixed(2)},
+${(r*.17).toFixed(2)} -${(r*.06).toFixed(2)}
+C ${(r*.23).toFixed(2)} ${(r*.08).toFixed(2)},
+-${(r*.02).toFixed(2)} ${(r*.18).toFixed(2)},
+-${(r*.11).toFixed(2)} ${(r*.08).toFixed(2)}"
+fill="none"
+stroke="${p.rose[3]}"
+stroke-width="${(r*.065).toFixed(2)}"
+stroke-linecap="round"/>`;
+
+g+=`</g>`;
+return g;
+}
+
+/* Baby's breath */
+
+function makeBabyBreath(x,y,scale,index,p){
+
+let s=`<g opacity=".96">`;
+
+const branches=[
+[0,0,-.72,-.76],
+[0,0,.62,-.8],
+[0,0,.85,.22],
+[0,0,-.86,.30],
+[0,0,.08,-1.0]
+];
+
+branches.forEach((b,i)=>{
+const x1=x+b[0]*scale*.25;
+const y1=y+b[1]*scale*.25;
+const x2=x+b[2]*scale;
+const y2=y+b[3]*scale;
+
+s+=`<path d="M ${x1} ${y1}
+Q ${(x1+x2)/2+rand(-2,2)} ${(y1+y2)/2}
+${x2} ${y2}"
+fill="none"
+stroke="${p.leaf[2]}"
+stroke-width="1.15"
+opacity=".8"/>`;
+
+for(let k=0;k<4;k++){
+const a=k*Math.PI/2+index*.3+i*.4;
+const px=x2+Math.cos(a)*scale*.07;
+const py=y2+Math.sin(a)*scale*.07;
+
+s+=`<circle cx="${px}" cy="${py}"
+r="${scale*.055}"
+fill="${p.baby}"
+stroke="#eadfe0"
+stroke-width=".35"/>`;
+}
+
+s+=`<circle cx="${x2}" cy="${y2}"
+r="${scale*.035}"
+fill="${p.gold[0]}"/>`;
+});
+
+return s+`</g>`;
+}
+
+/* Green leaves */
+
+function makeLeaf(x,y,length,width,angle,p){
+
+const d=`M 0 0
+C ${length*.10} ${-width*.95},
+${length*.65} ${-width*1.12},
+${length} 0
+C ${length*.66} ${width*1.05},
+${length*.18} ${width*.80},
+0 0 Z`;
+
+return `<g transform="translate(${x} ${y}) rotate(${angle})">
+<path d="${d}"
+fill="url(#leafGrad)"
+stroke="${p.leaf[2]}"
+stroke-width="1"
+opacity=".95"/>
+<path d="M 0 0 Q ${length*.48} 0 ${length*.94} 0"
+fill="none"
+stroke="${p.leaf[2]}"
+stroke-width=".85"
+opacity=".75"/>
+</g>`;
+}
+
+/* Florist wrapping paper */
+
+function paperMarkup(p){
+
+return `
+<g id="paper">
+
+<path d="M 178 414
+C 122 428 84 468 91 510
+C 97 553 171 608 264 653
+C 231 598 218 518 238 455
+C 219 437 198 423 178 414 Z"
+fill="url(#paperOuter)"
+stroke="${p.paper[3]}"
+stroke-width="1.4"/>
+
+<path d="M 422 414
+C 478 428 516 468 509 510
+C 503 553 429 608 336 653
+C 369 598 382 518 362 455
+C 381 437 402 423 422 414 Z"
+fill="url(#paperOuter)"
+stroke="${p.paper[3]}"
+stroke-width="1.4"/>
+
+<path d="M 165 422
+Q 202 438 240 452
+C 226 527 245 589 286 650
+C 229 622 166 566 132 511
+Q 111 474 165 422 Z"
+fill="url(#paperSide)"
+stroke="${p.paper[2]}"
+stroke-width="1.1"/>
+
+<path d="M 435 422
+Q 398 438 360 452
+C 374 527 355 589 314 650
+C 371 622 434 566 468 511
+Q 489 474 435 422 Z"
+fill="url(#paperSide)"
+stroke="${p.paper[2]}"
+stroke-width="1.1"/>
+
+<path d="M 177 420
+C 220 441 257 447 300 444
+C 343 447 380 441 423 420
+C 414 498 382 571 343 629
+Q 300 668 257 629
+C 218 571 186 498 177 420 Z"
+fill="url(#paperMain)"
+stroke="${p.paper[3]}"
+stroke-width="1.25"/>
+
+<path d="M 177 420 Q 181 510 263 629
+M 423 420 Q 419 510 337 629
+M 145 463 Q 187 545 264 626
+M 455 463 Q 413 545 336 626
+M 205 432 Q 231 532 286 644
+M 395 432 Q 369 532 314 644"
+fill="none"
+stroke="#fff8f5"
+stroke-opacity=".52"
+stroke-width="1.6"
+stroke-linecap="round"/>
+
+<path d="M 196 449 Q 208 531 274 632
+M 404 449 Q 392 531 326 632"
+fill="none"
+stroke="${p.paper[3]}"
+stroke-opacity=".65"
+stroke-width="1.1"/>
+
+<path d="M 167 422 Q 230 455 300 449 Q 370 455 433 422"
+fill="none"
+stroke="#fff9f5"
+stroke-opacity=".64"
+stroke-width="2"/>
+
+</g>`;
+}
+
+/* Construct the complete bouquet */
+
+function makeArtwork(p){
+
+const roseGradients=p.rose.map((c,i)=>`
+<linearGradient id="roseGrad${i}" x1="0%" y1="0%" x2="85%" y2="100%">
+<stop offset="0%" stop-color="${p.rose[0]}"/>
+<stop offset="44%" stop-color="${p.rose[(i+1)%4]}"/>
+<stop offset="100%" stop-color="${p.rose[3]}"/>
+</linearGradient>`).join("");
+
+const innerGradients=p.inner.map((c,i)=>`
+<linearGradient id="innerGrad${i}" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="${p.inner[0]}"/>
+<stop offset="55%" stop-color="${p.inner[(i+1)%3]}"/>
+<stop offset="100%" stop-color="${p.inner[2]}"/>
+</linearGradient>`).join("");
+
+let svgMarkup=`
+<defs>
+${roseGradients}
+${innerGradients}
+
+<radialGradient id="roseCore">
+<stop offset="0%" stop-color="${p.gold[0]}"/>
+<stop offset="75%" stop-color="${p.gold[1]}"/>
+<stop offset="100%" stop-color="${p.rose[3]}"/>
+</radialGradient>
+
+<linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="${p.leaf[0]}"/>
+<stop offset="100%" stop-color="${p.leaf[2]}"/>
+</linearGradient>
+
+<linearGradient id="paperOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="${p.paper[0]}"/>
+<stop offset="55%" stop-color="${p.paper[1]}"/>
+<stop offset="100%" stop-color="${p.paper[2]}"/>
+</linearGradient>
+
+<linearGradient id="paperSide" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="${p.paper[0]}"/>
+<stop offset="100%" stop-color="${p.paper[2]}"/>
+</linearGradient>
+
+<linearGradient id="paperMain" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="${p.paper[0]}"/>
+<stop offset="54%" stop-color="${p.paper[1]}"/>
+<stop offset="100%" stop-color="${p.paper[2]}"/>
+</linearGradient>
+
+<linearGradient id="satin" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="${p.ribbon[0]}"/>
+<stop offset="55%" stop-color="${p.ribbon[1]}"/>
+<stop offset="100%" stop-color="${p.ribbon[0]}"/>
+</linearGradient>
+
+<filter id="petalShadow" x="-25%" y="-25%" width="150%" height="150%">
+<feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="blur"/>
+<feOffset dy="1" result="offset"/>
+<feComponentTransfer>
+<feFuncA type="linear" slope=".18"/>
+</feComponentTransfer>
+<feMerge>
+<feMergeNode/>
+<feMergeNode in="SourceGraphic"/>
+</feMerge>
+</filter>
+</defs>`;
+
+// Flower arrangement
+const flowerSpecs=[
+[300,146,37],[250,190,34],[354,188,35],
+[195,238,34],[273,232,36],[337,235,36],[414,241,34],
+[158,295,32],[226,290,35],[300,291,37],[375,291,35],[445,300,32],
+[181,355,31],[252,354,34],[329,355,35],[404,357,31],
+[230,407,29],[300,407,32],[370,407,29]
+].map((f,i)=>({
+x:f[0]+rand(-7,7),
+y:f[1]+rand(-5,5),
+r:f[2]*rand(.95,1.06),
+i
+}));
+
+// Stems
+let stems=`<g id="stems" fill="none" stroke="${p.stem}" stroke-linecap="round">`;
+
+flowerSpecs.forEach(f=>{
+const endX=300+(f.x-300)*.08+rand(-4,4);
+const startY=f.y+f.r*.65;
+
+stems+=`<path d="M ${f.x} ${startY}
+C ${f.x+(endX-f.x)*.22} ${startY+55},
+${endX+(f.x-300)*.05} 535,
+${endX} 615"
+stroke-width="${rand(1.7,2.5).toFixed(2)}"
+opacity=".9"/>`;
+});
+
+stems+=`</g>`;
+
+// Foliage
+let foliage=`<g id="foliage">`;
+
+const leafSpecs=[
+[165,457,76,25,-28],
+[208,488,70,23,24],
+[435,457,76,25,208],
+[392,488,70,23,156],
+[250,476,65,21,-17],
+[350,476,65,21,197],
+[142,520,57,19,-25],
+[458,520,57,19,205],
+[240,530,53,18,15],
+[360,530,53,18,165]
+];
+
+leafSpecs.forEach(v=>{
+foliage+=makeLeaf(v[0],v[1],v[2],v[3],v[4],p);
+});
+
+foliage+=`</g>`;
+
+// Roses
+let blooms=`<g id="blooms">`;
+
+flowerSpecs.forEach((f,i)=>{
+blooms+=makeRoseSVG(f.x,f.y,f.r,i,p);
+});
+
+blooms+=`</g>`;
+
+// Baby's breath
+let filler=`<g id="babyBreath">`;
+
+const fillerSpecs=[
+[174,208,12],[222,172,10],[302,198,11],[382,207,12],
+[460,270,10],[137,270,10],[206,326,12],[282,326,11],
+[350,323,12],[425,340,11],[177,382,10],[455,375,10],
+[250,390,10],[345,393,10]
+];
+
+fillerSpecs.forEach((f,i)=>{
+filler+=makeBabyBreath(f[0],f[1],f[2],i,p);
+});
+
+filler+=`</g>`;
+
+const wrap=paperMarkup(p);
+
+// Satin bow
+const bow=`
+<g id="bow" filter="url(#petalShadow)">
+
+<path d="M 299 636
+C 247 594 215 623 253 654
+Q 276 668 300 648 Z"
+fill="url(#satin)"
+stroke="${p.ribbon[1]}"
+stroke-width="1.2"/>
+
+<path d="M 301 636
+C 353 594 385 623 347 654
+Q 324 668 300 648 Z"
+fill="url(#satin)"
+stroke="${p.ribbon[1]}"
+stroke-width="1.2"/>
+
+<path d="M 290 648
+Q 269 680 226 718
+Q 270 704 306 664 Z"
+fill="url(#satin)"
+stroke="${p.ribbon[1]}"
+stroke-width="1"/>
+
+<path d="M 310 648
+Q 331 680 374 718
+Q 330 704 294 664 Z"
+fill="url(#satin)"
+stroke="${p.ribbon[1]}"
+stroke-width="1"/>
+
+<ellipse cx="300" cy="646" rx="13" ry="12"
+fill="${p.ribbon[1]}"
+stroke="${p.paper[0]}"
+stroke-width="1.1"/>
+
+<path d="M 260 644 Q 280 657 293 648
+M 340 644 Q 320 657 307 648"
+stroke="#fff6f3"
+stroke-opacity=".65"
+stroke-width="1.3"
+fill="none"/>
+
+</g>`;
+
+// Correct layer order: stems, foliage, paper, flowers, bow.
+svg.innerHTML=svgMarkup+stems+foliage+wrap+blooms+filler+bow;
+}
+
+/* Convert the artwork into a standalone SVG image */
+
+function serializeArtwork(){
+const xml=new XMLSerializer().serializeToString(svg);
+
+return `<svg xmlns="${NS}"
+width="${VW}"
+height="${VH}"
+viewBox="0 0 ${VW} ${VH}">
+${xml.replace(/^<svg[^>]*>|<\/svg>$/g,"")}
+</svg>`;
+}
+
+/* Spiral-like particle starting positions */
+
+function mazeSource(i,n){
+
+const t=(i+.5)/n;
+const angle=i*2.399963+rand(-.18,.18);
+const radius=Math.sqrt(t)*Math.min(width*.70,height*.49);
+const twist=angle+1.15*Math.sin(angle*.20)+t*8.4;
+
+return{
+x:width*.5+Math.cos(twist)*radius+rand(-5,5),
+y:height*.49+Math.sin(twist)*radius*.82+rand(-5,5)
+};
+}
+
+/* Sample the real bouquet pixels */
+
+function sampleArtwork(img,token){
+
+const off=document.createElement("canvas");
+off.width=VW;
+off.height=VH;
+
+const ox=off.getContext("2d",{willReadFrequently:true});
+
+ox.clearRect(0,0,VW,VH);
+ox.drawImage(img,0,0,VW,VH);
+
+const data=ox.getImageData(0,0,VW,VH).data;
+const samples=[];
+const step=2;
+
+for(let y=0;y<VH;y+=step){
+for(let x=0;x<VW;x+=step){
+
+const k=(y*VW+x)*4;
+const alpha=data[k+3];
+
+if(alpha>65){
+samples.push({
+x:x+rand(-.7,.7),
+y:y+rand(-.7,.7),
+r:data[k],
+g:data[k+1],
+b:data[k+2],
+a:alpha
+});
+}
+}
+}
+
+// Shuffle particles
+for(let i=samples.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[samples[i],samples[j]]=[samples[j],samples[i]];
+}
+
+const max=width<600?6900:10000;
+const chosen=samples.slice(0,max);
+
+particles=chosen.map((t,i)=>{
+
+const s=mazeSource(i,chosen.length);
+const dx=t.x-s.x;
+const dy=t.y-s.y;
+const len=Math.hypot(dx,dy)||1;
+
+const bend=rand(-.18,.18)*width;
+const nx=-dy/len;
+const ny=dx/len;
+
+return{
+sx:s.x,
+sy:s.y,
+cx:(s.x+t.x)*.5+nx*bend,
+cy:(s.y+t.y)*.5+ny*bend,
+tx:t.x,
+ty:t.y,
+r:t.r,
+g:t.g,
+b:t.b,
+a:t.a,
+seed:rand(0,Math.PI*2),
+size:rand(.55,1.25),
+delay:t.y>VH*.60?.55:t.y>VH*.48?.25:0
+};
+});
+
+artImage=img;
+startTime=performance.now();
+
+if(token===buildToken)startLoop();
+}
+
+/* Load artwork */
+
+function loadArtwork(){
+
+const token=++buildToken;
+
+makeArtwork(palettes[paletteIndex]);
+
+const markup=serializeArtwork();
+
+const blob=new Blob([markup],{
+type:"image/svg+xml;charset=utf-8"
+});
+
+const url=URL.createObjectURL(blob);
+const img=new Image();
+
+img.onload=()=>{
+URL.revokeObjectURL(url);
+
+if(token!==buildToken)return;
+
+sampleArtwork(img,token);
+};
+
+img.onerror=()=>{
+URL.revokeObjectURL(url);
+console.error("Bouquet artwork could not be loaded.");
+};
+
+img.src=url;
+}
+
+/* Responsive canvas */
+
+function resize(){
+
+width=artArea.clientWidth;
+height=artArea.clientHeight;
+
+dpr=Math.min(window.devicePixelRatio||1,1.5);
+
+canvas.width=Math.round(width*dpr);
+canvas.height=Math.round(height*dpr);
+
+ctx.setTransform(dpr,0,0,dpr,0,0);
+
+stars=Array.from({
+length:width<600?42:75
+},()=>({
+x:rand(0,width),
+y:rand(0,height),
+r:rand(.3,.9),
+alpha:rand(.08,.30),
+seed:rand(0,8)
+}));
+
+loadArtwork();
+}
+
+/* Particle animation */
+
+function draw(now){
+
+const elapsed=(now-startTime)/1000;
+const reveal=clamp(elapsed/FORM_SECONDS,0,1);
+
+const scale=Math.min(width/VW,height/VH);
+
+const ox=(width-VW*scale)/2;
+const oy=(height-VH*scale)/2;
+
+ctx.fillStyle="#030204";
+ctx.fillRect(0,0,width,height);
+
+// Background stars
+for(const s of stars){
+
+ctx.globalAlpha=s.alpha*
+(.65+.35*Math.sin(now*.001+s.seed));
+
+ctx.fillStyle="#fff2f5";
+
+ctx.beginPath();
+ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+ctx.fill();
+}
+
+// Reveal the actual crisp artwork near completion
+if(artImage&&reveal>.80){
+
+ctx.globalAlpha=clamp((reveal-.80)/.20,0,1);
+
+ctx.drawImage(
+artImage,ox,oy,VW*scale,VH*scale
+);
+}
+
+// Moving particles
+for(const p of particles){
+
+const t=clamp((elapsed-p.delay)/FORM_SECONDS,0,1);
+
+const e=t*t*(3-2*t);
+const u=1-e;
+
+const x=u*u*p.sx+2*u*e*p.cx+e*e*p.tx;
+const y=u*u*p.sy+2*u*e*p.cy+e*e*p.ty;
+
+const living=1-e;
+
+const drift=Math.sin(now*.0008+p.seed)*
+(.25+living*1.65);
+
+const driftY=Math.cos(now*.0007+p.seed)*
+(.2+living*1.4);
+
+const px=ox+(x+drift)*scale;
+const py=oy+(y+driftY)*scale;
+
+const shimmer=.72+.28*Math.sin(now*.002+p.seed);
+const alpha=(.48+.5*e)*(.83+.17*shimmer);
+
+ctx.globalAlpha=alpha;
+ctx.fillStyle=`rgb(${p.r},${p.g},${p.b})`;
+
+ctx.beginPath();
+
+ctx.arc(
+px,
+py,
+p.size*scale*(.78+.22*shimmer),
+0,
+Math.PI*2
+);
+
+ctx.fill();
+
+// Tiny sparkling highlights
+if(p.size>1.05&&Math.sin(now*.0013+p.seed)>.993){
+
+ctx.globalAlpha=.68;
+ctx.strokeStyle="#fff9fa";
+ctx.lineWidth=.55;
+
+ctx.beginPath();
+ctx.moveTo(px-2,py);
+ctx.lineTo(px+2,py);
+ctx.moveTo(px,py-2);
+ctx.lineTo(px,py+2);
+ctx.stroke();
+}
+}
+
+// Finished bouquet
+if(reveal>=1&&artImage){
+
+ctx.globalAlpha=.13;
+
+ctx.drawImage(
+artImage,ox,oy,VW*scale,VH*scale
+);
+}
+
+ctx.globalAlpha=1;
+}
+
+function startLoop(){
+if(!rafId)rafId=requestAnimationFrame(loop);
+}
+
+function loop(now){
+
+rafId=requestAnimationFrame(loop);
+
+const limit=width<600?1000/45:1000/60;
+
+if(now-lastFrame<limit)return;
+
+lastFrame=now;
+
+if(particles.length)draw(now);
+}
+
+/* Scatter and reform */
+
+function rebloom(){
+
+if(!particles.length)return;
+
+const now=performance.now();
+
+particles.forEach((p,i)=>{
+
+const s=mazeSource(i,particles.length);
+
+const dx=p.tx-s.x;
+const dy=p.ty-s.y;
+const len=Math.hypot(dx,dy)||1;
+
+const bend=rand(-.18,.18)*width;
+const nx=-dy/len;
+const ny=dx/len;
+
+p.sx=s.x;
+p.sy=s.y;
+
+p.cx=(s.x+p.tx)*.5+nx*bend;
+p.cy=(s.y+p.ty)*.5+ny*bend;
+});
+
+startTime=now;
+}
+
+/* Buttons */
+
+document.getElementById("rebloom")
+.addEventListener("click",rebloom);
+
+document.getElementById("changePalette")
+.addEventListener("click",()=>{
+
+paletteIndex=(paletteIndex+1)%palettes.length;
+
+paletteName.textContent=palettes[paletteIndex].name;
+
+loadArtwork();
+});
+
+canvas.addEventListener("click",rebloom);
+
+/* Resize handling */
+
+let resizeTimer;
+
+window.addEventListener("resize",()=>{
+
+clearTimeout(resizeTimer);
+
+resizeTimer=setTimeout(resize,180);
+});
+
+resize();
+
+})();
 </script>
-</body></html>
+</body>
+</html>
